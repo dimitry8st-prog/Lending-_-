@@ -1,5 +1,6 @@
 "use client";
 
+import { bookingEnabled } from "./booking";
 import { FormEvent, useEffect, useState } from "react";
 
 const sports = [
@@ -122,7 +123,7 @@ export default function Home() {
 
       <section className="hero" id="top">
         <div className="heroCopy">
-          <p className="tag">Клуб единоборств</p>
+          <p className="tag">Демо · Клуб единоборств</p>
           <h1>
             СИЛЬНЫЙ ХАРАКТЕР
             <br />
@@ -135,7 +136,7 @@ export default function Home() {
           </p>
           <div className="actions">
             <a className="btn" href="#form">
-              Записаться бесплатно →
+              {bookingEnabled ? "Записаться бесплатно →" : "Условия занятий →"}
             </a>
             <a href="#sports">Выбрать направление ↓</a>
           </div>
@@ -211,7 +212,7 @@ export default function Home() {
               <i>◢</i>
               <h3>{x[0]}</h3>
               <p>{x[2]}</p>
-              <a href="#form">Записаться ↗</a>
+              <a href="#form">{bookingEnabled ? "Записаться ↗" : "Подробнее ↗"}</a>
             </article>
           ))}
         </div>
@@ -231,8 +232,8 @@ export default function Home() {
           </p>
         </div>
         <div className="trainerGrid">
-          <Trainer letter="А" name="Александр" role="Главный тренер" />
-          <Trainer letter="И" name="Игорь" role="Тренер клуба" />
+          <Trainer letter="А" name="Тренер А" role="Главный тренер" />
+          <Trainer letter="И" name="Тренер Б" role="Тренер клуба" />
         </div>
       </section>
 
@@ -287,7 +288,7 @@ export default function Home() {
             <b>БЕСПЛАТНО</b>
             <p>Знакомство с клубом и подбор группы</p>
             <a className="btn lightBtn" href="#form">
-              Записаться →
+              {bookingEnabled ? "Записаться →" : "Подробнее →"}
             </a>
           </article>
           <article>
@@ -313,7 +314,7 @@ export default function Home() {
         </div>
         <div className="media">
           <div>
-            ▶<small>ВИДЕО С ТРЕНИРОВКИ</small>
+            ▶<small>МЕСТО ДЛЯ ВИДЕО</small>
           </div>
           <div>
             🏆<small>ДОСТИЖЕНИЯ КОМАНДЫ</small>
@@ -346,13 +347,13 @@ export default function Home() {
             <em>ПРОСТО ПРИЙТИ</em>
           </h2>
           <p>
-            Оставьте контакты. Представитель клуба подберёт удобную группу.
+            {bookingEnabled ? "Оставьте контакты. Представитель клуба подберёт удобную группу." : "Демонстрационный шаблон. Запись отключена."}
           </p>
           <strong>
             0 ₽ <small>первая тренировка</small>
           </strong>
         </div>
-        <form onSubmit={submit} noValidate={false}>
+        {bookingEnabled ? <form onSubmit={submit} noValidate={false}>
           <label className="hp" aria-hidden="true">
             Компания
             <input name="company" tabIndex={-1} autoComplete="off" />
@@ -426,7 +427,7 @@ export default function Home() {
               Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с клубом напрямую.
             </p>
           )}
-        </form>
+        </form> : <p>Мы не собираем данные детей и родителей в демоверсии.</p>}
       </section>
 
       <footer>
@@ -446,7 +447,7 @@ export default function Home() {
         <p>Самбо · Боевое самбо · Джиу-джитсу</p>
         <small>
           © 2026 Force Team. Информация не является публичной офертой.{" "}
-          <a href="/privacy">Конфиденциальность</a> · <a href="/consent">ПДн</a>
+          <a href="/privacy">Политика конфиденциальности</a> · <a href="/consent">ПДн</a>
         </small>
       </footer>
     </main>

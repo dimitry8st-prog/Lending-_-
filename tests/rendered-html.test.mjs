@@ -28,3 +28,15 @@ test("renders privacy and consent pages", async () => {
     assert.match(await response.text(), /персональн/i);
   }
 });
+
+test("the public demo neither collects nor accepts leads", async () => {
+  const html = await (await render("/")).text();
+  assert.match(html, /Запись отключена/);
+  assert.doesNotMatch(html, /<input[^>]+name="(?:athleteName|athleteAge|parentName|phone)"/i);
+  const { default: worker } = await import("../dist/server/index.js");
+  const response = await worker.fetch(new Request("http://localhost/api/lead", {
+    method: "POST", headers: { origin: "http://localhost" }, body: "{}",
+  }), {}, { waitUntil() {}, passThroughOnException() {} });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "demo_only");
+});

@@ -28,3 +28,36 @@ test("renders privacy and consent pages", async () => {
     assert.match(await response.text(), /персональн/i);
   }
 });
+
+test("the public demo neither collects nor accepts leads", async () => {
+  const html = await (await render("/")).text();
+  assert.match(html, /Запись отключена/);
+  assert.doesNotMatch(html, /<input[^>]+name="(?:athleteName|athleteAge|parentName|phone)"/i);
+  const { default: worker } = await import("../dist/server/index.js");
+  const response = await worker.fetch(new Request("http://localhost/api/lead", {
+    method: "POST", headers: { origin: "http://localhost" }, body: "{}",
+  }), {}, { waitUntil() {}, passThroughOnException() {} });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "demo_only");
+});
+
+test("delivery uses one HTTPS POST without redirects or retries", async (t) => {
+  const { deliver } = await import("../app/api/lead/deliver.ts");
+  const calls = [];
+  const endpoint = "https://receiver.invalid/";
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push(url.href);
+    assert.equal(options.method, "POST");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.body, "{}");
+    assert.ok(options.signal instanceof AbortSignal);
+    if (calls.length === 1) return new Response(null, { status: 201 });
+    if (calls.length === 2) return new Response(null, { status: 502 });
+    throw new DOMException("timeout", "TimeoutError");
+  });
+  await assert.rejects(deliver("http://receiver.invalid/", {}), /invalid_webhook/);
+  await deliver(endpoint, {});
+  await assert.rejects(deliver(endpoint, {}), /webhook_502/);
+  await assert.rejects(deliver(endpoint, {}), { name: "TimeoutError" });
+  assert.deepEqual(calls, [endpoint, endpoint, endpoint]);
+});

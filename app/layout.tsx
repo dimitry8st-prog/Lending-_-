@@ -13,7 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Force Team — клуб единоборств",
+  robots: { index: false, follow: false },
+  title: "Демо · Force Team — клуб единоборств",
   description: "Самбо, боевое самбо и джиу-джитсу для детей от 4 лет и взрослых.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"),
   alternates: { canonical: "/" },

@@ -44,6 +44,13 @@
   "overrides": {
     "vinext": {
       "image-size": "2.4.0"
+    },
+    "ws": "8.23.4",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    },
+    "@vercel/og": {
+      "satori": "0.67.2"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { deliver } from "./deliver";
 import { bookingEnabled } from "../../booking";
 import { NextResponse } from "next/server";
 
@@ -56,13 +57,7 @@ export async function POST(request: Request) {
   };
 
   try {
-    const result = await fetch(webhook, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!result.ok) throw new Error(`webhook_${result.status}`);
+    await deliver(webhook, payload);
   } catch {
     return NextResponse.json({ ok: false, error: "upstream_failed" }, { status: 502 });
   }
